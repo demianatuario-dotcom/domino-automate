@@ -88,6 +88,8 @@ export interface ServicoRow {
   pergunta?: string;
   implantacao?: string | number;
   manutencao?: string | number;
+  pilar?: string;
+  tipo_cliente?: string;
 }
 
 export async function getVideos(): Promise<VideoRow[]> {
@@ -107,15 +109,22 @@ export async function getVideos(): Promise<VideoRow[]> {
   }
 }
 
-export async function getServicos(): Promise<ServicoRow[]> {
+export async function getServicos(tipoCliente: string | null = 'A'): Promise<ServicoRow[]> {
   const pool = getPool();
   if (!pool) return [];
 
   let client;
   try {
     client = await pool.connect();
+    if (tipoCliente && /^[A-Z]$/i.test(tipoCliente.trim())) {
+      const res = await client.query<ServicoRow>(
+        'SELECT id, gargalo, justificativa, atividades, pergunta, implantacao, manutencao, pilar, tipo_cliente FROM servicos WHERE tipo_cliente = $1 ORDER BY id ASC',
+        [tipoCliente.trim().toUpperCase()]
+      );
+      return res.rows;
+    }
     const res = await client.query<ServicoRow>(
-      'SELECT id, gargalo, justificativa, atividades, pergunta, implantacao, manutencao FROM servicos ORDER BY id ASC'
+      'SELECT id, gargalo, justificativa, atividades, pergunta, implantacao, manutencao, pilar, tipo_cliente FROM servicos ORDER BY id ASC'
     );
     return res.rows;
   } catch (e) {
