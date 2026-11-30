@@ -8,11 +8,11 @@ import { trackDominoEvent, type LeadDeliveryAnalyticsStatus } from '@/lib/analyt
 import type { ROIScenarioKey } from '@/lib/roiEngine';
 
 const BOOK_LANA_IMAGES = [
-  { src: '/Book_Lana/Site1.png', label: 'Hero & Posicionamento de Alto Padrão' },
-  { src: '/Book_Lana/Site2.png', label: 'Vitrine de Procedimentos & Autoridade' },
-  { src: '/Book_Lana/Site3.png', label: 'Experiência Visual & Prova Social' },
-  { src: '/Book_Lana/Site4.png', label: 'Jornada de Agendamento Mobile-First' },
-  { src: '/Book_Lana/Site5.png', label: 'Conversão & Integração WhatsApp' },
+  { src: '/Book_Lana/Site1.png', label: 'Portal Principal: Hub da Marca & Autoridade' },
+  { src: '/Book_Lana/Site2.png', label: 'Studio & Procedimentos: Vitrine de Serviços' },
+  { src: '/Book_Lana/Site3.png', label: 'Cursos Profissionais: Formação & Mentoria VIP' },
+  { src: '/Book_Lana/Site4.png', label: 'Lana Supply Pro: E-Commerce B2B & Distribuidora' },
+  { src: '/Book_Lana/Site5.png', label: 'Gestão de Retorno: CRM Pós-Venda & Fidelização' },
   { src: '/Book_Lana/WhatsApp_Chat1.png', label: 'Agente IA WhatsApp: Atendimento & Agendamento (Valquíria de Alencastro)' },
   { src: '/Book_Lana/WhatsApp_Chat2.png', label: 'Agente IA WhatsApp: Anti No-Show & Reagendamento (Teodósia Mendonça)' },
   { src: '/Book_Lana/WhatsApp_Chat3.png', label: 'Agente IA WhatsApp: Retorno de Manutenção 21d (Berenice Quaresma)' },
