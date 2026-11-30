@@ -87,12 +87,13 @@ export default async function VideoGallery({
           </p>
         </div>
 
-        {/* Player em Loop e Autoplay Automático */}
+        {/* Player em Loop e Autoplay Automático - Formato 9:16 (Shorts) */}
         <div
           style={{
-            maxWidth: '960px',
+            maxWidth: '380px',
+            width: '100%',
+            aspectRatio: '9/16',
             margin: '0 auto',
-            height: 'clamp(380px, 62vh, 600px)',
             backgroundColor: '#000',
             borderRadius: '16px',
             overflow: 'hidden',
@@ -109,35 +110,6 @@ export default async function VideoGallery({
             allowFullScreen
           />
         </div>
-
-        {/* Indicadores de playlist */}
-        {ytIds.length > 1 && (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              gap: '0.75rem',
-              marginTop: '1.5rem',
-              flexWrap: 'wrap',
-            }}
-          >
-            {ytIds.map((id, index) => (
-              <span
-                key={id}
-                style={{
-                  fontSize: '0.8rem',
-                  padding: '0.35rem 0.85rem',
-                  borderRadius: '20px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  color: 'var(--on-surface, #FAF6F0)',
-                }}
-              >
-                Vídeo {index + 1} de {ytIds.length} (Loop Automático)
-              </span>
-            ))}
-          </div>
-        )}
       </div>
     </section>
   );

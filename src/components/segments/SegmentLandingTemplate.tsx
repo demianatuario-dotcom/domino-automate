@@ -2105,8 +2105,10 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
 
             <div
               style={{
+                maxWidth: '380px',
                 width: '100%',
-                height: 'clamp(380px, 62vh, 580px)',
+                aspectRatio: '9/16',
+                margin: '0 auto',
                 backgroundColor: '#000',
                 borderRadius: '16px',
                 overflow: 'hidden',
@@ -2122,33 +2124,6 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />
-            </div>
-
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                gap: '0.75rem',
-                marginTop: '1.25rem',
-                flexWrap: 'wrap',
-              }}
-            >
-              {videosList.map((id, idx) => (
-                <span
-                  key={id}
-                  style={{
-                    fontSize: '0.8rem',
-                    padding: '0.35rem 0.85rem',
-                    borderRadius: '20px',
-                    backgroundColor: `${activeTheme.accentPrimary}18`,
-                    border: '1px solid var(--segment-border)',
-                    color: 'var(--segment-accent)',
-                    fontWeight: 600,
-                  }}
-                >
-                  Vídeo {idx + 1} de {videosList.length} (Loop Automático)
-                </span>
-              ))}
             </div>
           </div>
         </section>
