@@ -42,6 +42,7 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
   const [submitted, setSubmitted] = useState(false);
   const [deliveryStatus, setDeliveryStatus] = useState<LeadDeliveryAnalyticsStatus>('delivered');
   const [formError, setFormError] = useState('');
+  const [readyWhatsappUrl, setReadyWhatsappUrl] = useState('');
   const formStartedRef = useRef(false);
 
   // FAQ state
@@ -220,6 +221,16 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
     setLoading(true);
     const cleanPhone = whatsapp.replace(/\D/g, '');
 
+    const whatsappUrl = `https://wa.me/556194059218?text=${encodeURIComponent(
+      `Olá! Estou enviando minha solicitação de diagnóstico na vertical ${config.slug} para a equipe Domino Automate.\n\n• Meu Nome: ${nome.trim()}\n• Organização: ${empresa.trim() || 'Não informado'}\n• Meu WhatsApp: ${whatsapp.trim()}\n• Perfil: ${subType}\n• Prioridades:\n  - ${selectedPains.join('\n  - ')}${detalhes.trim() ? `\n• Detalhes: ${detalhes.trim()}` : ''}\n\n• Simulação de Impacto Estimado:\n  - Cenário: ${scenario.toUpperCase()}\n  - Retorno Mensal Estimado: R$ ${Math.round(roiOutput.impactoEconomicoTotalMensal).toLocaleString('pt-BR')}/mês\n\nAguardo o retorno da equipe Domino Automate!`
+    )}`;
+    setReadyWhatsappUrl(whatsappUrl);
+
+    // Abre imediatamente o WhatsApp a partir do clique do usuário
+    if (typeof window !== 'undefined') {
+      window.open(whatsappUrl, '_blank');
+    }
+
     try {
       const res = await fetch('/api/quote', {
         method: 'POST',
@@ -251,7 +262,7 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
 
       if (!res.ok) {
         const errData = (await res.json().catch(() => ({}))) as { error?: string };
-        setFormError(errData.error || 'Não foi possível enviar agora. Tente pelo WhatsApp.');
+        setFormError(errData.error || 'Não foi possível registrar o backup, mas seu WhatsApp já foi aberto.');
       } else {
         const resData = (await res.json().catch(() => ({}))) as {
           deduplicated?: boolean;
@@ -259,7 +270,6 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
         };
         const status = (resData.deliveryStatus || 'delivered') as LeadDeliveryAnalyticsStatus;
         setDeliveryStatus(status);
-        setSubmitted(true);
         if (!resData.deduplicated) {
           trackDominoEvent('form_submit', {
             vertical: config.slug,
@@ -271,8 +281,9 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
         }
       }
     } catch {
-      setFormError('Erro de conexão. Tente novamente ou chame no WhatsApp.');
+      // Mesmo em erro de rede, o WhatsApp já foi aberto
     } finally {
+      setSubmitted(true);
       setLoading(false);
     }
   };
@@ -1250,27 +1261,17 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
               className="headline-sm"
               style={{ color: 'var(--segment-accent)', marginBottom: '0.75rem', fontSize: '1.55rem' }}
             >
-              Diagnóstico Registrado com Sucesso!
+              Solicitação Pronta para Envio no WhatsApp!
             </h3>
             <p
               className="body-md"
-              style={{ maxWidth: '520px', margin: '0 auto 1.85rem', color: 'var(--segment-text-muted)' }}
+              style={{ maxWidth: '580px', margin: '0 auto 1.85rem', color: 'var(--segment-text-muted)', lineHeight: 1.6 }}
             >
-              {deliveryStatus === 'queued_outbox' ? (
-                <>
-                  As informações de <strong>{empresa || nome}</strong> foram gravadas com segurança na fila transacional da Domino Automate. Caso deseje atendimento imediato, clique abaixo para abrir o WhatsApp:
-                </>
-              ) : (
-                <>
-                  Nossa esteira no <strong>n8n</strong> já recebeu as informações de{' '}
-                  <strong>{empresa || nome}</strong>. Caso deseje atendimento imediato, clique abaixo para abrir o WhatsApp:
-                </>
-              )}
+              Abrimos o WhatsApp com o pedido de diagnóstico de <strong>{empresa || nome}</strong> pronto para ser enviado do seu número diretamente ao celular da <strong>Domino Automate (61 9405-9218)</strong>.<br />
+              Caso o aplicativo ou o WhatsApp Web não tenham aberto automaticamente, clique no botão abaixo para enviar agora:
             </p>
             <a
-              href={`https://wa.me/556194059218?text=${encodeURIComponent(
-                `Olá! Acabei de preencher o diagnóstico na vertical ${config.slug} da Domino Automate.\n\n• Nome: ${nome}\n• Organização: ${empresa || 'Não informado'}\n• Perfil: ${subType}\n• Prioridades: ${selectedPains.join(', ')}\n\nGostaria de avançar com a proposta!`
-              )}`}
+              href={readyWhatsappUrl || whatsappDirectUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() =>
@@ -1292,7 +1293,7 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
                 fontSize: '1rem',
               }}
             >
-              <span>Adiantar Conversa no WhatsApp</span>
+              <span>Enviar do Meu WhatsApp para a Domino (61 9405-9218)</span>
               <span aria-hidden="true">💬</span>
             </a>
           </div>
@@ -1509,7 +1510,7 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
                 style={{ marginTop: '0.2rem', accentColor: activeTheme.accentPrimary }}
               />
               <span>
-                Concordo com o tratamento dos meus dados de contato exclusivamente para elaboração e envio do diagnóstico diretamente no meu WhatsApp (61 9405-9218) pela Domino Automate, em conformidade com a LGPD (Lei nº 13.709/2018).
+                Concordo em enviar as informações do diagnóstico a partir do meu WhatsApp para a equipe da Domino Automate (61 9405-9218), em conformidade com a LGPD (Lei nº 13.709/2018).
               </span>
             </label>
 
@@ -1521,7 +1522,7 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !lgpdConsent}
               style={{
                 width: '100%',
                 padding: '1.05rem',
@@ -1530,11 +1531,12 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
                 color: activeTheme.buttonTextColor,
                 fontWeight: 700,
                 fontSize: '1rem',
-                cursor: loading ? 'wait' : 'pointer',
+                cursor: loading || !lgpdConsent ? 'not-allowed' : 'pointer',
+                opacity: loading || !lgpdConsent ? 0.6 : 1,
                 minHeight: '50px',
               }}
             >
-              {loading ? 'Registrando Diagnóstico...' : 'Receber Diagnóstico Personalizado →'}
+              {loading ? 'Preparando WhatsApp...' : 'Enviar Pedido de Diagnóstico pelo meu WhatsApp →'}
             </button>
           </form>
         )}

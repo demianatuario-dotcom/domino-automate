@@ -52,6 +52,7 @@ export default function BudgetModule() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [formError, setFormError] = useState('');
+  const [readyWhatsappUrl, setReadyWhatsappUrl] = useState('');
   const [respostas, setRespostas] = useState<Record<string, string>>({});
   const [formStarted, setFormStarted] = useState(false);
   const [simSnapshot, setSimSnapshot] = useState<SimuladorSnapshot>({
@@ -140,6 +141,16 @@ export default function BudgetModule() {
     setFormError('');
     setLoading(true);
 
+    const whatsappUrl = `https://wa.me/556194059218?text=${encodeURIComponent(
+      `Olá, Demian! Estou enviando minha solicitação de diagnóstico técnico na vertical de Atuária para a Domino Automate.\n\n• Meu Nome: ${nome.trim()}\n• Organização/EFPC: ${empresa.trim() || 'Não informado'}\n• Meu WhatsApp: ${telefone.trim()}\n• Demanda: ${demanda}\n• Tipo de Organização: ${tipoOrganizacao}${selectedDores.length > 0 ? `\n• Tópicos de Interesse:\n  - ${selectedDores.join('\n  - ')}` : ''}${descricao.trim() ? `\n• Escopo Técnico: ${descricao.trim()}` : ''}\n\nAguardo o retorno técnico!`
+    )}`;
+    setReadyWhatsappUrl(whatsappUrl);
+
+    // Abre imediatamente o WhatsApp a partir do clique do usuário
+    if (typeof window !== 'undefined') {
+      window.open(whatsappUrl, '_blank');
+    }
+
     try {
       const res = await fetch('/api/quote', {
         method: 'POST',
@@ -167,7 +178,6 @@ export default function BudgetModule() {
           deduplicated?: boolean;
           deliveryStatus?: LeadDeliveryAnalyticsStatus;
         };
-        setSuccess(true);
         if (!resData.deduplicated) {
           trackDominoEvent('form_submit', {
             vertical: '/Atuaria',
@@ -177,13 +187,11 @@ export default function BudgetModule() {
             deliveryStatus: resData.deliveryStatus || 'delivered',
           });
         }
-      } else {
-        const errData = (await res.json().catch(() => ({}))) as { error?: string };
-        setFormError(errData.error || 'Não foi possível registrar agora. Tente pelo WhatsApp.');
       }
     } catch {
-      setFormError('Erro de conexão ao enviar diagnóstico. Tente novamente ou acione o WhatsApp.');
+      // Mesmo em erro de rede, o WhatsApp já foi aberto
     } finally {
+      setSuccess(true);
       setLoading(false);
     }
   };
@@ -206,19 +214,20 @@ export default function BudgetModule() {
         {success ? (
           <div role="status" aria-live="polite" className="card-base ghost-border" style={{ textAlign: 'center', padding: '4rem 2rem', border: '1px solid var(--secondary)' }}>
             <div style={{ fontSize: '3rem', marginBottom: '1rem' }} aria-hidden="true">🏛️</div>
-            <h3 className="headline-sm" style={{ color: 'var(--secondary)', marginBottom: '0.5rem' }}>Demanda Registrada com Sucesso!</h3>
-            <p className="body-md" style={{ maxWidth: '500px', margin: '0 auto 1.75rem', opacity: 0.9 }}>
-              Seu cenário será analisado pelo atuário responsável <strong>Demian Lisboa Pereira (MIBA 1807)</strong>. Entraremos em contato em até 24 horas úteis.
+            <h3 className="headline-sm" style={{ color: 'var(--secondary)', marginBottom: '0.5rem' }}>Solicitação Pronta para Envio no WhatsApp!</h3>
+            <p className="body-md" style={{ maxWidth: '580px', margin: '0 auto 1.75rem', opacity: 0.9, lineHeight: 1.6 }}>
+              Abrimos o WhatsApp com os detalhes da sua demanda técnica prontos para serem enviados do seu número diretamente ao atuário responsável <strong>Demian Lisboa Pereira</strong> na Domino Automate <strong>(61 9405-9218)</strong>.<br />
+              Caso o aplicativo ou o WhatsApp Web não tenham aberto automaticamente, clique no botão abaixo para enviar agora:
             </p>
             <a
-              href={`https://wa.me/556194059218?text=${encodeURIComponent(`Olá, Demian! Acabei de registrar a solicitação de diagnóstico técnico na vertical de Atuária (${demanda}) em nome de ${nome || 'minha organização'}.`)}`}
+              href={readyWhatsappUrl || `https://wa.me/556194059218`}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackDominoEvent('whatsapp_click', { vertical: '/Atuaria', section: 'post_form_success' })}
               className="btn-primary"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', padding: '0.9rem 1.75rem', fontSize: '0.95rem', fontWeight: 700 }}
             >
-              <span>Adiantar Atendimento no WhatsApp</span>
+              <span>Enviar do Meu WhatsApp para a Domino (61 9405-9218)</span>
               <span aria-hidden="true">↗</span>
             </a>
           </div>
@@ -384,7 +393,7 @@ export default function BudgetModule() {
                 style={{ marginTop: '0.2rem', accentColor: 'var(--secondary)', minWidth: '18px', minHeight: '18px' }}
               />
               <span>
-                Concordo com o tratamento dos dados corporativos informados acima exclusivamente para elaboração e envio do diagnóstico diretamente no meu WhatsApp (61 9405-9218) pela Domino Automate, sob sigilo atuarial e em conformidade com a LGPD (Lei nº 13.709/2018).
+                Concordo em enviar as informações da demanda a partir do meu WhatsApp para a equipe da Domino Automate (61 9405-9218), sob sigilo atuarial e em conformidade com a LGPD (Lei nº 13.709/2018).
               </span>
             </label>
 
@@ -404,10 +413,10 @@ export default function BudgetModule() {
                 {loading ? (
                   <>
                     <span style={{ display: 'inline-block', width: '16px', height: '16px', border: '2px solid rgba(10,14,20,0.3)', borderTopColor: 'var(--on-secondary)', borderRadius: '50%', animation: 'spin 0.6s linear infinite' }} />
-                    Processando com Segurança...
+                    Preparando WhatsApp...
                   </>
                 ) : (
-                  'Solicitar Diagnóstico Estratégico'
+                  'Enviar Solicitação de Diagnóstico pelo meu WhatsApp →'
                 )}
               </button>
               <p className="body-xs" style={{ opacity: 0.7, marginTop: '0.5rem' }}>

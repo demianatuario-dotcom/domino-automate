@@ -84,6 +84,7 @@ export default function EstudiosLanding() {
   const [deliveryStatus, setDeliveryStatus] = useState<LeadDeliveryAnalyticsStatus>('delivered');
   const [formError, setFormError] = useState('');
   const [formStarted, setFormStarted] = useState(false);
+  const [readyWhatsappUrl, setReadyWhatsappUrl] = useState('');
 
   // FAQ state
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -211,6 +212,16 @@ export default function EstudiosLanding() {
     setLoading(true);
     const cleanPhone = whatsapp.replace(/\D/g, '');
 
+    const whatsappUrl = `https://wa.me/556194059218?text=${encodeURIComponent(
+      `Olá! Estou enviando minha solicitação de diagnóstico do Estúdio para a equipe Domino Automate.\n\n• Meu Nome: ${nome.trim()}\n• Estúdio/Clínica: ${nomeEstudio.trim() || 'Não informado'}\n• Meu WhatsApp: ${whatsapp.trim()}\n• Segmento: ${segmento}\n• Prioridades:\n  - ${selectedDores.join('\n  - ')}${detalhes.trim() ? `\n• Detalhes da Operação: ${detalhes.trim()}` : ''}\n\n• Simulação de Impacto Estimado:\n  - Demanda: ${mensagensDia} contatos/dia\n  - Ticket Médio: R$ ${ticketMedio}\n  - Faltas: ${faltasSemana}/semana\n  - Cenário: ${ESTUDIOS_SCENARIOS[scenario].label}\n  - Ganho Mensal Estimado: R$ ${simResults.ganhoBrutoMensal.toLocaleString('pt-BR')}/mês\n\nAguardo o retorno da equipe Domino Automate!`
+    )}`;
+    setReadyWhatsappUrl(whatsappUrl);
+
+    // Abre imediatamente o WhatsApp a partir do clique do usuário
+    if (typeof window !== 'undefined') {
+      window.open(whatsappUrl, '_blank');
+    }
+
     try {
       const res = await fetch('/api/quote', {
         method: 'POST',
@@ -242,7 +253,7 @@ export default function EstudiosLanding() {
 
       if (!res.ok) {
         const errData = (await res.json().catch(() => ({}))) as { error?: string };
-        setFormError(errData.error || 'Não foi possível enviar agora. Tente pelo WhatsApp.');
+        setFormError(errData.error || 'Não foi possível registrar o backup, mas seu WhatsApp já foi aberto.');
       } else {
         const resData = (await res.json().catch(() => ({}))) as {
           deduplicated?: boolean;
@@ -250,7 +261,6 @@ export default function EstudiosLanding() {
         };
         const status = (resData.deliveryStatus || 'delivered') as LeadDeliveryAnalyticsStatus;
         setDeliveryStatus(status);
-        setSubmitted(true);
         if (!resData.deduplicated) {
           trackDominoEvent('form_submit', {
             vertical: '/Estudios',
@@ -262,8 +272,9 @@ export default function EstudiosLanding() {
         }
       }
     } catch {
-      setFormError('Erro de conexão. Tente novamente ou chame no WhatsApp.');
+      // Mesmo em erro de rede, o WhatsApp já foi disparado
     } finally {
+      setSubmitted(true);
       setLoading(false);
     }
   };
@@ -1036,23 +1047,14 @@ export default function EstudiosLanding() {
             <div role="status" aria-live="polite" style={{ padding: '3.5rem 2rem', borderRadius: '16px', backgroundColor: '#1B1418', border: '1px solid #D4AF37', textAlign: 'center' }}>
               <div style={{ fontSize: '3rem', marginBottom: '1rem' }} aria-hidden="true">✨</div>
               <h3 className="headline-sm" style={{ color: '#E5C07B', marginBottom: '0.75rem', fontSize: '1.6rem' }}>
-                Diagnóstico do Seu Estúdio Registrado!
+                Solicitação Pronta para Envio no WhatsApp!
               </h3>
-              <p className="body-md" style={{ maxWidth: '520px', margin: '0 auto 2rem', color: '#DFD7CE' }}>
-                {deliveryStatus === 'queued_outbox' ? (
-                  <>
-                    As informações de <strong>{nomeEstudio || nome}</strong> foram gravadas com segurança na fila transacional da Domino Automate. Clique no botão abaixo para abrir a conversa prioritária no nosso WhatsApp com seu resumo pronto:
-                  </>
-                ) : (
-                  <>
-                    Recebemos os dados de <strong>{nomeEstudio || nome}</strong> via automação N8N. Clique no botão abaixo para abrir a conversa prioritária no nosso WhatsApp com seu resumo pronto:
-                  </>
-                )}
+              <p className="body-md" style={{ maxWidth: '580px', margin: '0 auto 2rem', color: '#DFD7CE', lineHeight: 1.6 }}>
+                Abrimos o WhatsApp com o pedido de diagnóstico de <strong>{nomeEstudio || nome}</strong> pronto para ser enviado do seu número diretamente ao celular da <strong>Domino Automate (61 9405-9218)</strong>.<br />
+                Caso o aplicativo ou o WhatsApp Web não tenham aberto automaticamente, clique no botão abaixo para enviar agora:
               </p>
               <a
-                href={`https://wa.me/556194059218?text=${encodeURIComponent(
-                  `Olá! Acabei de preencher o diagnóstico na página /Estudios da Domino Automate.\n\n• Nome: ${nome}\n• Estúdio: ${nomeEstudio || 'Não informado'}\n• Segmento: ${segmento}\n• Prioridades: ${selectedDores.join(', ')}\n\nGostaria de conversar sobre a implementação!`
-                )}`}
+                href={readyWhatsappUrl || whatsappDirectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackDominoEvent('whatsapp_click', { vertical: '/Estudios', section: 'post_form_success' })}
@@ -1068,7 +1070,7 @@ export default function EstudiosLanding() {
                   fontSize: '1.05rem',
                 }}
               >
-                <span>Continuar no WhatsApp da Especialista</span>
+                <span>Enviar do Meu WhatsApp para a Domino (61 9405-9218)</span>
                 <span aria-hidden="true">💬</span>
               </a>
             </div>
@@ -1250,7 +1252,7 @@ export default function EstudiosLanding() {
                   style={{ marginTop: '0.2rem', accentColor: '#D4AF37' }}
                 />
                 <span>
-                  Concordo em receber o diagnóstico diretamente no meu WhatsApp (61 9405-9218) pela equipe da Domino Automate, em conformidade com a LGPD (Lei nº 13.709/2018).
+                  Concordo em enviar as informações do diagnóstico a partir do meu WhatsApp para a equipe da Domino Automate (61 9405-9218), em conformidade com a LGPD (Lei nº 13.709/2018).
                 </span>
               </label>
 
@@ -1274,7 +1276,7 @@ export default function EstudiosLanding() {
                     cursor: loading ? 'wait' : 'pointer',
                   }}
                 >
-                  {loading ? 'Enviando para nossa Automação...' : 'Receber Proposta & Diagnóstico no WhatsApp →'}
+                  {loading ? 'Preparando WhatsApp...' : 'Enviar Pedido de Diagnóstico pelo meu WhatsApp →'}
                 </button>
               </div>
             </form>
