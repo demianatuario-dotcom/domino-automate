@@ -15,15 +15,7 @@ interface SegmentLandingTemplateProps {
 export default function SegmentLandingTemplate({ config }: SegmentLandingTemplateProps) {
   const { hero, pas, pillars, technicalProof, simulator, form, faqs } = config;
 
-  const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
-    if (typeof document !== 'undefined') {
-      const attr = document.documentElement.getAttribute('data-theme');
-      if (attr === 'light' || attr === 'dark') {
-        return attr;
-      }
-    }
-    return config.defaultThemeMode;
-  });
+  const [themeMode, setThemeMode] = useState<ThemeMode>(config.defaultThemeMode);
   const [menuOpen, setMenuOpen] = useState(false);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
 
@@ -916,11 +908,13 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
                 aria-pressed={active}
                 onClick={() => {
                   setScenario(sc.key);
-                  trackDominoEvent('simulator_start', {
-                    vertical: config.slug,
-                    scenario: sc.key,
-                    themeMode,
-                  });
+                  try {
+                    trackDominoEvent('simulator_start', {
+                      vertical: config.slug,
+                      scenario: sc.key,
+                      themeMode,
+                    });
+                  } catch {}
                 }}
                 style={{
                   padding: '0.65rem 1.25rem',

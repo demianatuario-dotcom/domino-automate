@@ -104,13 +104,15 @@ export default function ROISimulator() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => {
-                    notifySimStart();
                     setScenario(scen);
-                    trackDominoEvent('simulator_complete', {
-                      vertical: '/Atuaria',
-                      scenario: scen,
-                      section: 'roi_simulator',
-                    });
+                    try {
+                      notifySimStart();
+                      trackDominoEvent('simulator_complete', {
+                        vertical: '/Atuaria',
+                        scenario: scen,
+                        section: 'roi_simulator',
+                      });
+                    } catch {}
                   }}
                   style={{
                     padding: '0.55rem 1.15rem',

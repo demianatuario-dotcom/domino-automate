@@ -98,7 +98,6 @@ export default function BudgetModule() {
   }, []);
 
   const toggleDor = (dor: string) => {
-    notifyFormStart();
     setSelectedDores((prev) => (prev.includes(dor) ? prev.filter((d) => d !== dor) : [...prev, dor]));
     if (selectedDores.includes(dor)) {
       setRespostas((prev) => {
@@ -107,6 +106,9 @@ export default function BudgetModule() {
         return next;
       });
     }
+    try {
+      notifyFormStart();
+    } catch {}
   };
 
   useEffect(() => {
@@ -234,7 +236,12 @@ export default function BudgetModule() {
                     key={tipo}
                     aria-pressed={tipoOrganizacao === tipo}
                     className={`chip-filter ${tipoOrganizacao === tipo ? 'active' : ''}`}
-                    onClick={() => { notifyFormStart(); setTipoOrganizacao(tipo); }}
+                    onClick={() => {
+                      setTipoOrganizacao(tipo);
+                      try {
+                        notifyFormStart();
+                      } catch {}
+                    }}
                     style={{ textAlign: 'center', padding: '0.75rem 1rem', minHeight: '44px', fontSize: '0.875rem' }}
                   >
                     {tipo}
@@ -255,7 +262,12 @@ export default function BudgetModule() {
                     key={item}
                     aria-pressed={demanda === item}
                     className={`chip-filter ${demanda === item ? 'active' : ''}`}
-                    onClick={() => { notifyFormStart(); setDemanda(item); }}
+                    onClick={() => {
+                      setDemanda(item);
+                      try {
+                        notifyFormStart();
+                      } catch {}
+                    }}
                     style={{ textAlign: 'center', padding: '0.75rem 1rem', minHeight: '44px', fontSize: '0.875rem' }}
                   >
                     {item}

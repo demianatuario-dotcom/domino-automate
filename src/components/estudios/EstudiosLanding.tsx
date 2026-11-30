@@ -172,10 +172,12 @@ export default function EstudiosLanding() {
   }, [mensagensDia, ticketMedio, faltasSemana, margemLiquidaPct, scenario]);
 
   const toggleDor = (dor: string) => {
-    notifyFormStart();
     setSelectedDores((prev) =>
       prev.includes(dor) ? prev.filter((item) => item !== dor) : [...prev, dor]
     );
+    try {
+      notifyFormStart();
+    } catch {}
   };
 
   useEffect(() => {
@@ -846,13 +848,15 @@ export default function EstudiosLanding() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => {
-                      notifySimStart();
                       setScenario(scen);
-                      trackDominoEvent('simulator_complete', {
-                        vertical: '/Estudios',
-                        scenario: scen,
-                        section: 'roi_simulator',
-                      });
+                      try {
+                        notifySimStart();
+                        trackDominoEvent('simulator_complete', {
+                          vertical: '/Estudios',
+                          scenario: scen,
+                          section: 'roi_simulator',
+                        });
+                      } catch {}
                     }}
                     style={{
                       padding: '0.5rem 1.15rem',
@@ -1104,7 +1108,12 @@ export default function EstudiosLanding() {
                       type="button"
                       key={item}
                       aria-pressed={segmento === item}
-                      onClick={() => { notifyFormStart(); setSegmento(item); }}
+                      onClick={() => {
+                        setSegmento(item);
+                        try {
+                          notifyFormStart();
+                        } catch {}
+                      }}
                       style={{
                         padding: '0.6rem 1rem',
                         borderRadius: '50px',
