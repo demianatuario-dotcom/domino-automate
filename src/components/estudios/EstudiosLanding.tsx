@@ -13,8 +13,10 @@ const BOOK_LANA_IMAGES = [
   { src: '/Book_Lana/Site3.png', label: 'Experiência Visual & Prova Social' },
   { src: '/Book_Lana/Site4.png', label: 'Jornada de Agendamento Mobile-First' },
   { src: '/Book_Lana/Site5.png', label: 'Conversão & Integração WhatsApp' },
-  { src: '/Book_Lana/Fluxo N8N.png', label: 'Arquitetura N8N de Atendimento & Triagem' },
-  { src: '/Book_Lana/Fluxos N8N.png', label: 'Orquestração Completa N8N + IA + Agenda' },
+  { src: '/Book_Lana/WhatsApp_Chat1.png', label: 'Agente IA WhatsApp: Atendimento & Agendamento (Valquíria de Alencastro)' },
+  { src: '/Book_Lana/WhatsApp_Chat2.png', label: 'Agente IA WhatsApp: Anti No-Show & Reagendamento (Teodósia Mendonça)' },
+  { src: '/Book_Lana/WhatsApp_Chat3.png', label: 'Agente IA WhatsApp: Retorno de Manutenção 21d (Berenice Quaresma)' },
+  { src: '/Book_Lana/Fluxos N8N.png', label: 'Orquestração N8N de Alta Escala + Agente Lana + Memória Postgres' },
 ];
 
 const SEGMENTOS_ESTUDIO = [
@@ -85,6 +87,27 @@ export default function EstudiosLanding() {
 
   // FAQ state
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  // Videos state from database
+  const [videosList, setVideosList] = useState<string[]>([]);
+
+  useEffect(() => {
+    fetch('/api/videos?tipo_cliente=D')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: { link: string }[]) => {
+        if (Array.isArray(data)) {
+          const ids = data
+            .map((item) => {
+              const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
+              const match = item.link.match(regExp);
+              return match && match[2].length === 11 ? match[2] : null;
+            })
+            .filter((id): id is string => Boolean(id));
+          setVideosList(ids);
+        }
+      })
+      .catch((err) => console.error('Erro ao buscar vídeos da vertical D:', err));
+  }, []);
 
   useEffect(() => {
     trackDominoEvent('page_view_vertical', { vertical: '/Estudios' });
@@ -248,7 +271,7 @@ export default function EstudiosLanding() {
     window.dispatchEvent(new CustomEvent('open-ai-chat'));
   };
 
-  const whatsappDirectUrl = `https://wa.me/5561981171564?text=${encodeURIComponent(
+  const whatsappDirectUrl = `https://wa.me/556194059218?text=${encodeURIComponent(
     `Olá! Vim pela página /Estudios da Domino Automate. Gostaria de saber como funciona a Recepcionista de IA 24/7 e a Automação Anti No-Show para o meu estúdio${nomeEstudio ? ` (${nomeEstudio})` : ''}!`
   )}`;
 
@@ -561,7 +584,7 @@ export default function EstudiosLanding() {
                   cursor: 'pointer',
                 }}
               >
-                Ver 7 Telas do Projeto ↗
+                Ver Galeria do Projeto (9 Telas) ↗
               </button>
             </div>
           </div>
@@ -585,8 +608,8 @@ export default function EstudiosLanding() {
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.25rem' }}>
-            {BOOK_LANA_IMAGES.slice(0, 4).map((img, idx) => (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem' }}>
+            {BOOK_LANA_IMAGES.map((img, idx) => (
               <div
                 key={idx}
                 onClick={() => { setCurrentImg(idx); setLightboxOpen(true); }}
@@ -596,18 +619,117 @@ export default function EstudiosLanding() {
                   borderRadius: '12px',
                   padding: '0.85rem',
                   border: '1px solid rgba(212, 175, 55, 0.25)',
-                  transition: 'transform 0.2s ease',
+                  transition: 'all 0.2s ease',
                 }}
               >
-                <div style={{ position: 'relative', width: '100%', height: '190px', borderRadius: '8px', overflow: 'hidden', marginBottom: '0.75rem' }}>
-                  <Image src={img.src} alt={img.label} fill style={{ objectFit: 'cover' }} />
+                <div style={{ position: 'relative', width: '100%', height: '210px', borderRadius: '8px', overflow: 'hidden', marginBottom: '0.75rem', backgroundColor: '#0F0B0E' }}>
+                  <Image src={img.src} alt={img.label} fill style={{ objectFit: 'contain' }} />
                 </div>
-                <p style={{ fontSize: '0.85rem', fontWeight: 600, color: '#E5C07B' }}>{img.label}</p>
+                <p style={{ fontSize: '0.85rem', fontWeight: 600, color: '#E5C07B', minHeight: '40px', display: 'flex', alignItems: 'center' }}>{img.label}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
+
+      {/* SEÇÃO DINÂMICA DE VÍDEOS EM LOOP (TIPO_CLIENTE = D: ESTÉTICA & LASH) */}
+      {videosList.length > 0 && (
+        <section
+          id="videos-estudio"
+          style={{
+            padding: '5rem 1.25rem',
+            backgroundColor: '#110D10',
+            borderTop: '1px solid rgba(212, 175, 55, 0.15)',
+            borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
+            scrollMarginTop: '80px',
+          }}
+        >
+          <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+            <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
+              <span
+                className="label-sm"
+                style={{
+                  color: '#E5C07B',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.15em',
+                  fontWeight: 700,
+                }}
+              >
+                Demonstração Audiovisual • Estúdios de Beleza & Estética
+              </span>
+              <h2
+                className="display-lg"
+                style={{
+                  fontSize: 'clamp(1.85rem, 3.2vw, 2.75rem)',
+                  marginTop: '0.5rem',
+                  color: '#FAF6F0',
+                }}
+              >
+                Veja os Robôs e Propagandas em <span style={{ color: '#E5C07B' }}>Ação</span>
+              </h2>
+              <p
+                className="body-md"
+                style={{
+                  color: '#DFD7CE',
+                  opacity: 0.85,
+                  maxWidth: '640px',
+                  margin: '0.5rem auto 0',
+                }}
+              >
+                Exemplos reais de campanhas, atendimentos automatizados e fluxos de agendamento rodando em produção.
+              </p>
+            </div>
+
+            <div
+              style={{
+                width: '100%',
+                height: 'clamp(380px, 62vh, 580px)',
+                backgroundColor: '#000',
+                borderRadius: '16px',
+                overflow: 'hidden',
+                border: '1px solid rgba(212, 175, 55, 0.35)',
+                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
+              }}
+            >
+              <iframe
+                loading="lazy"
+                style={{ width: '100%', height: '100%', border: 'none' }}
+                src={`https://www.youtube.com/embed/${videosList[0]}?autoplay=1&mute=1&loop=1&playlist=${videosList.join(',')}&controls=1&rel=0&playsinline=1`}
+                title="Vídeos Oficiais do Segmento de Estúdios"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                gap: '0.75rem',
+                marginTop: '1.25rem',
+                flexWrap: 'wrap',
+              }}
+            >
+              {videosList.map((id, idx) => (
+                <span
+                  key={id}
+                  style={{
+                    fontSize: '0.8rem',
+                    padding: '0.35rem 0.85rem',
+                    borderRadius: '20px',
+                    backgroundColor: 'rgba(212, 175, 55, 0.12)',
+                    border: '1px solid rgba(212, 175, 55, 0.25)',
+                    color: '#E5C07B',
+                    fontWeight: 600,
+                  }}
+                >
+                  Vídeo {idx + 1} de {videosList.length} (Loop Automático)
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* BLOCK 3: THE PROBLEM & AGITATION (PAS Framework) */}
       <section style={{ padding: '5.5rem 1.25rem', backgroundColor: '#110D10' }}>
@@ -949,7 +1071,7 @@ export default function EstudiosLanding() {
                 )}
               </p>
               <a
-                href={`https://wa.me/5561981171564?text=${encodeURIComponent(
+                href={`https://wa.me/556194059218?text=${encodeURIComponent(
                   `Olá! Acabei de preencher o diagnóstico na página /Estudios da Domino Automate.\n\n• Nome: ${nome}\n• Estúdio: ${nomeEstudio || 'Não informado'}\n• Segmento: ${segmento}\n• Prioridades: ${selectedDores.join(', ')}\n\nGostaria de conversar sobre a implementação!`
                 )}`}
                 target="_blank"
@@ -1106,13 +1228,12 @@ export default function EstudiosLanding() {
                 </div>
                 <div>
                   <label htmlFor="estudios-input-email" className="label-sm" style={{ display: 'block', marginBottom: '0.35rem', color: '#DFD7CE' }}>
-                    Seu Melhor E-mail *
+                    Seu E-mail (Opcional)
                   </label>
                   <input
                     id="estudios-input-email"
-                    required
                     type="email"
-                    placeholder="Seu Melhor E-mail"
+                    placeholder="Seu E-mail (Opcional)"
                     className="input-field"
                     style={{ backgroundColor: '#110D10', width: '100%' }}
                     value={email}
@@ -1145,7 +1266,7 @@ export default function EstudiosLanding() {
                   style={{ marginTop: '0.2rem', accentColor: '#D4AF37' }}
                 />
                 <span>
-                  Concordo em receber o diagnóstico comercial da Domino Automate via WhatsApp e e-mail em conformidade com a LGPD (Lei nº 13.709/2018).
+                  Concordo em receber o diagnóstico diretamente no meu WhatsApp (61 9405-9218) pela equipe da Domino Automate, em conformidade com a LGPD (Lei nº 13.709/2018).
                 </span>
               </label>
 
@@ -1254,7 +1375,7 @@ export default function EstudiosLanding() {
               onClick={() => trackDominoEvent('whatsapp_click', { vertical: '/Estudios', section: 'footer' })}
               style={{ fontSize: '0.85rem', color: '#FAF6F0' }}
             >
-              WhatsApp: (61) 98117-1564
+              WhatsApp: (61) 9405-9218
             </a>
           </div>
         </div>

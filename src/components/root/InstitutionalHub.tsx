@@ -264,12 +264,6 @@ export default function InstitutionalHub() {
           <a href="#apresentacao" className="label-md desktop-only" style={{ opacity: 0.85 }}>A Domino</a>
           <a href="#habilidades" className="label-md desktop-only" style={{ opacity: 0.85 }}>Competências</a>
           <a href="#verticais" className="label-md desktop-only" style={{ opacity: 0.85 }}>10 Segmentos</a>
-          <Link href="/Atuaria" className="label-md desktop-only" style={{ color: 'var(--secondary)' }}>
-            Atuária ↗
-          </Link>
-          <Link href="/Estudios" className="label-md desktop-only" style={{ color: '#E5C07B' }}>
-            Estúdios ↗
-          </Link>
           <a href="#verticais" className="btn-primary header-btn desktop-only" style={{ padding: '0.6rem 1.25rem', fontSize: '0.85rem' }}>
             Escolher Meu Segmento
           </a>
@@ -568,8 +562,8 @@ export default function InstitutionalHub() {
               <a href="https://domino-automate.com.br/curriculo/" target="_blank" rel="noopener noreferrer" className="label-sm" style={{ opacity: 0.85 }}>
                 Portal Curricular ↗
               </a>
-              <a href="https://wa.me/5561981171564" target="_blank" rel="noopener noreferrer" className="label-sm" style={{ color: 'var(--secondary)', fontWeight: 700 }}>
-                WhatsApp Direto: (61) 98117-1564 ↗
+              <a href="https://wa.me/556194059218" target="_blank" rel="noopener noreferrer" className="label-sm" style={{ color: 'var(--secondary)', fontWeight: 700 }}>
+                WhatsApp Direto: (61) 9405-9218 ↗
               </a>
             </div>
           </div>

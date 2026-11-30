@@ -305,58 +305,60 @@ export default function AIChat({ niche = 'atuaria' }: AIChatProps) {
       setLeadData((prev) => ({ ...prev, nome: trimmed }));
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', content: 'Perfeito! Qual o melhor e-mail para enviarmos o diagnóstico?' },
-      ]);
-      setLeadStage('collect_email');
-    } else if (leadStage === 'collect_email') {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(trimmed)) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: 'assistant',
-            content:
-              'O e-mail informado parece inválido. Por favor, informe um e-mail válido (ex: contato@suaempresa.com.br):',
-          },
-        ]);
-        return;
-      }
-      setLeadData((prev) => ({ ...prev, email: trimmed }));
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: 'assistant',
-          content:
-            'E por último, qual o seu WhatsApp com DDD? (Se preferir não informar, digite "não")',
-        },
+        { role: 'assistant', content: 'Perfeito! Qual é o seu WhatsApp com DDD para enviarmos o diagnóstico diretamente para você?' },
       ]);
       setLeadStage('collect_phone');
     } else if (leadStage === 'collect_phone') {
-      const lower = trimmed.toLowerCase();
-      const skippedPhone = lower === 'não' || lower === 'nao' || lower === 'n';
       const phoneRegex = /^[0-9+\-()\s]{8,22}$/;
       const digitsOnly = trimmed.replace(/\D/g, '');
 
-      if (!skippedPhone && (!phoneRegex.test(trimmed) || digitsOnly.length < 8 || digitsOnly.length > 15)) {
+      if (!phoneRegex.test(trimmed) || digitsOnly.length < 8 || digitsOnly.length > 15) {
         setMessages((prev) => [
           ...prev,
           {
             role: 'assistant',
             content:
-              'O telefone informado parece inválido. Informe um número com DDD (ex: 61 99999-9999) ou digite "não" para continuar:',
+              'O WhatsApp informado parece inválido. Por favor, informe seu número com DDD (ex: 61 9405-9218):',
           },
         ]);
         return;
       }
 
-      const phone = skippedPhone ? '' : trimmed;
-      setLeadData((prev) => ({ ...prev, telefone: phone }));
+      setLeadData((prev) => ({ ...prev, telefone: trimmed }));
       setMessages((prev) => [
         ...prev,
         {
           role: 'assistant',
           content:
-            'Para concluir em conformidade com a LGPD (Lei nº 13.709/2018): você autoriza o uso desses dados exclusivamente para o retorno do diagnóstico comercial pela Domino Automate? Responda **"sim"** para confirmar o envio.',
+            'Ótimo! Se quiser, informe também um e-mail corporativo ou de contato (se preferir receber apenas pelo WhatsApp, digite "não"):',
+        },
+      ]);
+      setLeadStage('collect_email');
+    } else if (leadStage === 'collect_email') {
+      const lower = trimmed.toLowerCase();
+      const skippedEmail = lower === 'não' || lower === 'nao' || lower === 'n';
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!skippedEmail && !emailRegex.test(trimmed)) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: 'assistant',
+            content:
+              'O e-mail informado parece inválido. Informe um e-mail válido (ex: contato@suaempresa.com.br) ou digite "não" para receber diretamente no WhatsApp:',
+          },
+        ]);
+        return;
+      }
+
+      const emailVal = skippedEmail ? '' : trimmed;
+      setLeadData((prev) => ({ ...prev, email: emailVal }));
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          content:
+            'Para concluir em conformidade com a LGPD (Lei nº 13.709/2018): você autoriza o envio do diagnóstico diretamente no seu WhatsApp pessoal pela equipe da Domino Automate? Responda **"sim"** para confirmar.',
         },
       ]);
       setLeadStage('collect_consent');

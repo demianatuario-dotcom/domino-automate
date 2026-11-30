@@ -55,6 +55,41 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
   // FAQ state
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
+  // Videos state from database for this vertical segment
+  const [videosList, setVideosList] = useState<string[]>([]);
+
+  useEffect(() => {
+    const verticalTipoMap: Record<string, string> = {
+      '/Atuaria': 'A',
+      '/Advocacia': 'B',
+      '/Contabilidade': 'C',
+      '/Estudios': 'D',
+      '/Saloes': 'E',
+      '/Barbearias': 'F',
+      '/Odontologia': 'G',
+      '/Farmacias': 'H',
+      '/Oticas': 'I',
+      '/Varejo': 'J',
+    };
+    const tipo = verticalTipoMap[config.slug] || 'A';
+
+    fetch(`/api/videos?tipo_cliente=${tipo}`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: { link: string }[]) => {
+        if (Array.isArray(data)) {
+          const ids = data
+            .map((item) => {
+              const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
+              const match = item.link.match(regExp);
+              return match && match[2].length === 11 ? match[2] : null;
+            })
+            .filter((id): id is string => Boolean(id));
+          setVideosList(ids);
+        }
+      })
+      .catch((err) => console.error('Erro ao buscar vídeos da vertical:', err));
+  }, [config.slug]);
+
   useEffect(() => {
     if (!menuOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -259,7 +294,7 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
     window.dispatchEvent(new CustomEvent('open-ai-chat'));
   };
 
-  const whatsappDirectUrl = `https://wa.me/5561981171564?text=${encodeURIComponent(
+  const whatsappDirectUrl = `https://wa.me/556194059218?text=${encodeURIComponent(
     `${hero.whatsappGreeting}${empresa ? ` (${empresa})` : ''}`
   )}`;
 
@@ -1239,7 +1274,7 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
               )}
             </p>
             <a
-              href={`https://wa.me/5561981171564?text=${encodeURIComponent(
+              href={`https://wa.me/556194059218?text=${encodeURIComponent(
                 `Olá! Acabei de preencher o diagnóstico na vertical ${config.slug} da Domino Automate.\n\n• Nome: ${nome}\n• Organização: ${empresa || 'Não informado'}\n• Perfil: ${subType}\n• Prioridades: ${selectedPains.join(', ')}\n\nGostaria de avançar com a proposta!`
               )}`}
               target="_blank"
@@ -1480,7 +1515,7 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
                 style={{ marginTop: '0.2rem', accentColor: activeTheme.accentPrimary }}
               />
               <span>
-                Concordo com o tratamento dos meus dados de contato exclusivamente para elaboração de diagnóstico comercial pela Domino Automate, em conformidade com a LGPD (Lei nº 13.709/2018).
+                Concordo com o tratamento dos meus dados de contato exclusivamente para elaboração e envio do diagnóstico diretamente no meu WhatsApp (61 9405-9218) pela Domino Automate, em conformidade com a LGPD (Lei nº 13.709/2018).
               </span>
             </label>
 
@@ -2020,6 +2055,105 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
       {/* SEÇÕES ORDENADAS DINAMICAMENTE CONFORME A ESTRATÉGIA DA VERTICAL */}
       {config.sectionOrder.map((blockKey) => sectionRenderers[blockKey]())}
 
+      {/* SEÇÃO DINÂMICA DE VÍDEOS EM LOOP (DO NICHO ESPECÍFICO) */}
+      {videosList.length > 0 && (
+        <section
+          id="videos-demonstracao"
+          style={{
+            padding: '5rem 2rem',
+            backgroundColor: 'var(--segment-bg-secondary)',
+            borderTop: '1px solid var(--segment-border)',
+            borderBottom: '1px solid var(--segment-border)',
+            scrollMarginTop: '80px',
+          }}
+        >
+          <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+            <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
+              <span
+                className="label-sm"
+                style={{
+                  color: 'var(--segment-accent)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.15em',
+                  fontWeight: 700,
+                }}
+              >
+                Demonstração Audiovisual • {config.headerBadge}
+              </span>
+              <h2
+                className="display-lg"
+                style={{
+                  fontSize: 'clamp(1.85rem, 3.2vw, 2.75rem)',
+                  marginTop: '0.5rem',
+                  color: 'var(--segment-text)',
+                }}
+              >
+                Veja os Robôs e Propagandas do Nicho em <span style={{ color: 'var(--segment-accent)' }}>Ação</span>
+              </h2>
+              <p
+                className="body-md"
+                style={{
+                  color: 'var(--segment-text-muted)',
+                  opacity: 0.85,
+                  maxWidth: '640px',
+                  margin: '0.5rem auto 0',
+                }}
+              >
+                Campanhas audiovisuais e fluxos operacionais automatizados desenvolvidos para este segmento.
+              </p>
+            </div>
+
+            <div
+              style={{
+                width: '100%',
+                height: 'clamp(380px, 62vh, 580px)',
+                backgroundColor: '#000',
+                borderRadius: '16px',
+                overflow: 'hidden',
+                border: '1px solid var(--segment-border)',
+                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.4)',
+              }}
+            >
+              <iframe
+                loading="lazy"
+                style={{ width: '100%', height: '100%', border: 'none' }}
+                src={`https://www.youtube.com/embed/${videosList[0]}?autoplay=1&mute=1&loop=1&playlist=${videosList.join(',')}&controls=1&rel=0&playsinline=1`}
+                title={`Vídeos e Propagandas - ${config.headerBadge}`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                gap: '0.75rem',
+                marginTop: '1.25rem',
+                flexWrap: 'wrap',
+              }}
+            >
+              {videosList.map((id, idx) => (
+                <span
+                  key={id}
+                  style={{
+                    fontSize: '0.8rem',
+                    padding: '0.35rem 0.85rem',
+                    borderRadius: '20px',
+                    backgroundColor: `${activeTheme.accentPrimary}18`,
+                    border: '1px solid var(--segment-border)',
+                    color: 'var(--segment-accent)',
+                    fontWeight: 600,
+                  }}
+                >
+                  Vídeo {idx + 1} de {videosList.length} (Loop Automático)
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Footer da Vertical */}
       <footer
         style={{
@@ -2059,7 +2193,7 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
               className="label-sm"
               style={{ color: 'var(--segment-text)' }}
             >
-              WhatsApp: (61) 98117-1564 ↗
+              WhatsApp: (61) 9405-9218 ↗
             </a>
           </div>
         </div>

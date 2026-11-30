@@ -75,7 +75,7 @@ const organizationJsonLd = {
   },
   contactPoint: {
     '@type': 'ContactPoint',
-    telephone: '+55-61-98117-1564',
+    telephone: '+55-61-9405-9218',
     contactType: 'sales',
     areaServed: 'BR',
     availableLanguage: ['Portuguese'],

@@ -78,6 +78,7 @@ export interface VideoRow {
   id: number;
   titulo?: string;
   link: string;
+  tipo_cliente?: string;
 }
 
 export interface ServicoRow {
@@ -92,14 +93,21 @@ export interface ServicoRow {
   tipo_cliente?: string;
 }
 
-export async function getVideos(): Promise<VideoRow[]> {
+export async function getVideos(tipoCliente?: string | null): Promise<VideoRow[]> {
   const pool = getPool();
   if (!pool) return [];
 
   let client;
   try {
     client = await pool.connect();
-    const res = await client.query<VideoRow>('SELECT id, titulo, link FROM videos ORDER BY id ASC');
+    if (tipoCliente && /^[A-Z]$/i.test(tipoCliente.trim())) {
+      const res = await client.query<VideoRow>(
+        'SELECT id, link, tipo_cliente FROM videos WHERE tipo_cliente = $1 ORDER BY id ASC',
+        [tipoCliente.trim().toUpperCase()]
+      );
+      return res.rows;
+    }
+    const res = await client.query<VideoRow>('SELECT id, link, tipo_cliente FROM videos ORDER BY id ASC');
     return res.rows;
   } catch (e) {
     console.error('DB Fetch Error (videos):', sanitizeDbErrorMessage(e));

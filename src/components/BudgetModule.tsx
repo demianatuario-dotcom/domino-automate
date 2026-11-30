@@ -4,16 +4,16 @@ import { trackDominoEvent, type LeadDeliveryAnalyticsStatus } from '@/lib/analyt
 
 const TIPOS_ORGANIZACAO = [
   'Escritório de Advocacia',
-  'Vara Judicial / Perícia do Juízo',
-  'EFPC / Fundo de Pensão',
-  'Patrocinadora / Empresa Corporativa',
+  'Patrocinadora / EFPC',
+  'Consultoria / Perícia',
+  'Empresa / Startup',
 ];
 
 const DEMANDAS_PRINCIPAIS = [
-  'Assistência Técnica: Quesitos & Impugnação de Laudo',
-  'Liquidação de Sentença / Cálculo Previdenciário & Trabalhista',
-  'Parecer Atuarial / Auditoria CPC 33 & PREVIC',
-  'Auditoria de Bases / Automação Python, n8n & IA Jurídica',
+  'Assistência Técnica / Parecer Judicial',
+  'Auditoria Independente CPC 33',
+  'Automação n8n / Agentes de IA',
+  'Outro',
 ];
 
 interface ServicoItem {
@@ -41,7 +41,7 @@ interface SimuladorSnapshot {
 export default function BudgetModule() {
   const [dores, setDores] = useState<{ dor: string; justificativa: string; pergunta?: string }[]>([]);
   const [tipoOrganizacao, setTipoOrganizacao] = useState<string>('Escritório de Advocacia');
-  const [demanda, setDemanda] = useState<string>('Assistência Técnica: Quesitos & Impugnação de Laudo');
+  const [demanda, setDemanda] = useState<string>('Assistência Técnica / Parecer Judicial');
   const [selectedDores, setSelectedDores] = useState<string[]>([]);
   const [nome, setNome] = useState('');
   const [empresa, setEmpresa] = useState('');
@@ -203,15 +203,13 @@ export default function BudgetModule() {
 
         {success ? (
           <div role="status" aria-live="polite" className="card-base ghost-border" style={{ textAlign: 'center', padding: '4rem 2rem', border: '1px solid var(--secondary)' }}>
-            <div style={{ fontSize: '3rem', marginBottom: '1rem' }} aria-hidden="true">⚖️</div>
-            <h3 className="headline-sm" style={{ color: 'var(--secondary)', marginBottom: '0.5rem' }}>
-              Solicitação de {demanda} Registrada!
-            </h3>
-            <p className="body-md" style={{ maxWidth: '560px', margin: '0 auto 1.75rem', opacity: 0.9, lineHeight: 1.65 }}>
-              Sua demanda como <strong>{tipoOrganizacao}</strong> (<em>{demanda}</em>) foi recebida e será avaliada diretamente por <strong>Demian Lisboa Pereira (Atuário MIBA 1807)</strong> sob estrito sigilo profissional e LGPD. Retornaremos em até 24 horas úteis.
+            <div style={{ fontSize: '3rem', marginBottom: '1rem' }} aria-hidden="true">🏛️</div>
+            <h3 className="headline-sm" style={{ color: 'var(--secondary)', marginBottom: '0.5rem' }}>Demanda Registrada com Sucesso!</h3>
+            <p className="body-md" style={{ maxWidth: '500px', margin: '0 auto 1.75rem', opacity: 0.9 }}>
+              Seu cenário será analisado pelo atuário responsável <strong>Demian Lisboa Pereira (MIBA 1807)</strong>. Entraremos em contato em até 24 horas úteis.
             </p>
             <a
-              href={`https://wa.me/5561981171564?text=${encodeURIComponent(`Olá, Demian! Acabei de registrar uma solicitação na vertical /Atuaria como ${tipoOrganizacao} para "${demanda}" em nome de ${nome || 'minha organização'}${empresa ? ` (${empresa})` : ''}.`)}`}
+              href={`https://wa.me/556194059218?text=${encodeURIComponent(`Olá, Demian! Acabei de registrar a solicitação de diagnóstico técnico na vertical de Atuária (${demanda}) em nome de ${nome || 'minha organização'}.`)}`}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackDominoEvent('whatsapp_click', { vertical: '/Atuaria', section: 'post_form_success' })}
@@ -353,12 +351,12 @@ export default function BudgetModule() {
                   <input id="atuaria-empresa" type="text" placeholder="Empresa / Escritório / EFPC" className="input-field" value={empresa} onChange={(e) => setEmpresa(e.target.value)} />
                 </div>
                 <div>
-                  <label htmlFor="atuaria-email" className="label-sm" style={{ display: 'block', marginBottom: '0.3rem', opacity: 0.8 }}>E-mail Corporativo *</label>
-                  <input id="atuaria-email" required type="email" placeholder="E-mail Corporativo" className="input-field" value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <label htmlFor="atuaria-email" className="label-sm" style={{ display: 'block', marginBottom: '0.3rem', opacity: 0.8 }}>E-mail Corporativo (Opcional)</label>
+                  <input id="atuaria-email" type="email" placeholder="E-mail Corporativo (Opcional)" className="input-field" value={email} onChange={(e) => setEmail(e.target.value)} />
                 </div>
                 <div>
-                  <label htmlFor="atuaria-telefone" className="label-sm" style={{ display: 'block', marginBottom: '0.3rem', opacity: 0.8 }}>WhatsApp / Telefone</label>
-                  <input id="atuaria-telefone" type="tel" placeholder="WhatsApp / Telefone Direto" className="input-field" value={telefone} onChange={(e) => setTelefone(e.target.value)} />
+                  <label htmlFor="atuaria-telefone" className="label-sm" style={{ display: 'block', marginBottom: '0.3rem', opacity: 0.8 }}>WhatsApp / Telefone *</label>
+                  <input id="atuaria-telefone" required type="tel" placeholder="WhatsApp / Telefone Direto" className="input-field" value={telefone} onChange={(e) => setTelefone(e.target.value)} />
                 </div>
               </div>
             </div>
@@ -374,7 +372,7 @@ export default function BudgetModule() {
                 style={{ marginTop: '0.2rem', accentColor: 'var(--secondary)', minWidth: '18px', minHeight: '18px' }}
               />
               <span>
-                Concordo com o tratamento dos dados corporativos informados acima exclusivamente para retorno técnico e comercial da Domino Automate, sob sigilo atuarial e em conformidade com a LGPD (Lei nº 13.709/2018).
+                Concordo com o tratamento dos dados corporativos informados acima exclusivamente para elaboração e envio do diagnóstico diretamente no meu WhatsApp (61 9405-9218) pela Domino Automate, sob sigilo atuarial e em conformidade com a LGPD (Lei nº 13.709/2018).
               </span>
             </label>
 
