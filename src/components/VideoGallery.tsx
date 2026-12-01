@@ -104,11 +104,36 @@ export default async function VideoGallery({
           <iframe
             loading="lazy"
             style={{ width: '100%', height: '100%', border: 'none' }}
-            src={`https://www.youtube.com/embed/${firstVideo}?autoplay=1&mute=1&loop=1&playlist=${playlistParam}&controls=1&rel=0&playsinline=1`}
+            src={`https://www.youtube-nocookie.com/embed/${firstVideo}?autoplay=1&mute=1&loop=1&playlist=${firstVideo}&controls=1&rel=0&playsinline=1&enablejsapi=1`}
             title="Demonstração em Vídeo Domino Automate"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
           />
+        </div>
+
+        <div style={{ textAlign: 'center', marginTop: '1.25rem' }}>
+          <a
+            href={`https://www.youtube.com/watch?v=${firstVideo}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              fontSize: '0.85rem',
+              color: accentColor,
+              textDecoration: 'none',
+              padding: '0.45rem 1rem',
+              borderRadius: '8px',
+              backgroundColor: 'rgba(255, 255, 255, 0.06)',
+              border: '1px solid rgba(255, 255, 255, 0.15)',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            <span>Assistir no YouTube</span>
+            <span>↗</span>
+          </a>
         </div>
       </div>
     </section>

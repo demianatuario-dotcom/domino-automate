@@ -50,6 +50,7 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
 
   // Videos state from database for this vertical segment
   const [videosList, setVideosList] = useState<string[]>([]);
+  const [activeVideoIdx, setActiveVideoIdx] = useState(0);
 
   useEffect(() => {
     const verticalTipoMap: Record<string, string> = {
@@ -226,9 +227,9 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
     )}`;
     setReadyWhatsappUrl(whatsappUrl);
 
-    // Abre imediatamente o WhatsApp a partir do clique do usuário
+    // Redireciona diretamente para o WhatsApp sem abrir abas fantasma em about:blank
     if (typeof window !== 'undefined') {
-      window.open(whatsappUrl, '_blank');
+      window.location.href = whatsappUrl;
     }
 
     try {
@@ -925,7 +926,7 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
                       scenario: sc.key,
                       themeMode,
                     });
-                  } catch {}
+                  } catch { }
                 }}
                 style={{
                   padding: '0.65rem 1.25rem',
@@ -2052,78 +2053,140 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
       {config.sectionOrder.map((blockKey) => sectionRenderers[blockKey]())}
 
       {/* SEÇÃO DINÂMICA DE VÍDEOS EM LOOP (DO NICHO ESPECÍFICO) */}
-      {videosList.length > 0 && (
-        <section
-          id="videos-demonstracao"
-          style={{
-            padding: '5rem 2rem',
-            backgroundColor: 'var(--segment-bg-secondary)',
-            borderTop: '1px solid var(--segment-border)',
-            borderBottom: '1px solid var(--segment-border)',
-            scrollMarginTop: '80px',
-          }}
-        >
-          <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-            <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-              <span
-                className="label-sm"
-                style={{
-                  color: 'var(--segment-accent)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.15em',
-                  fontWeight: 700,
-                }}
-              >
-                Demonstração Audiovisual • {config.headerBadge}
-              </span>
-              <h2
-                className="display-lg"
-                style={{
-                  fontSize: 'clamp(1.85rem, 3.2vw, 2.75rem)',
-                  marginTop: '0.5rem',
-                  color: 'var(--segment-text)',
-                }}
-              >
-                Veja os Robôs e Propagandas do Nicho em <span style={{ color: 'var(--segment-accent)' }}>Ação</span>
-              </h2>
-              <p
-                className="body-md"
-                style={{
-                  color: 'var(--segment-text-muted)',
-                  opacity: 0.85,
-                  maxWidth: '640px',
-                  margin: '0.5rem auto 0',
-                }}
-              >
-                Campanhas audiovisuais e fluxos operacionais automatizados desenvolvidos para este segmento.
-              </p>
-            </div>
+      {videosList.length > 0 && (() => {
+        const currentVideoId = videosList[activeVideoIdx] || videosList[0];
+        return (
+          <section
+            id="videos-demonstracao"
+            style={{
+              padding: '5rem 2rem',
+              backgroundColor: 'var(--segment-bg-secondary)',
+              borderTop: '1px solid var(--segment-border)',
+              borderBottom: '1px solid var(--segment-border)',
+              scrollMarginTop: '80px',
+            }}
+          >
+            <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+              <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
+                <span
+                  className="label-sm"
+                  style={{
+                    color: 'var(--segment-accent)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.15em',
+                    fontWeight: 700,
+                  }}
+                >
+                  Demonstração Audiovisual • {config.headerBadge}
+                </span>
+                <h2
+                  className="display-lg"
+                  style={{
+                    fontSize: 'clamp(1.85rem, 3.2vw, 2.75rem)',
+                    marginTop: '0.5rem',
+                    color: 'var(--segment-text)',
+                  }}
+                >
+                  Veja os Robôs e Propagandas do Nicho em <span style={{ color: 'var(--segment-accent)' }}>Ação</span>
+                </h2>
+                <p
+                  className="body-md"
+                  style={{
+                    color: 'var(--segment-text-muted)',
+                    opacity: 0.85,
+                    maxWidth: '640px',
+                    margin: '0.5rem auto 0',
+                  }}
+                >
+                  Campanhas audiovisuais e fluxos operacionais automatizados desenvolvidos para este segmento.
+                </p>
+              </div>
 
-            <div
-              style={{
-                maxWidth: '380px',
-                width: '100%',
-                aspectRatio: '9/16',
-                margin: '0 auto',
-                backgroundColor: '#000',
-                borderRadius: '16px',
-                overflow: 'hidden',
-                border: '1px solid var(--segment-border)',
-                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.4)',
-              }}
-            >
-              <iframe
-                loading="lazy"
-                style={{ width: '100%', height: '100%', border: 'none' }}
-                src={`https://www.youtube.com/embed/${videosList[0]}?autoplay=1&mute=1&loop=1&playlist=${videosList.join(',')}&controls=1&rel=0&playsinline=1`}
-                title={`Vídeos e Propagandas - ${config.headerBadge}`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
+              {videosList.length > 1 && (
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: '0.5rem',
+                    justifyContent: 'center',
+                    flexWrap: 'wrap',
+                    marginBottom: '1.5rem',
+                  }}
+                >
+                  {videosList.map((id, idx) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setActiveVideoIdx(idx)}
+                      style={{
+                        padding: '0.45rem 1.1rem',
+                        borderRadius: '9999px',
+                        fontSize: '0.85rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                        backgroundColor: activeVideoIdx === idx ? 'var(--segment-accent)' : 'rgba(255, 255, 255, 0.08)',
+                        color: activeVideoIdx === idx ? 'var(--segment-bg)' : 'var(--segment-text)',
+                        border: activeVideoIdx === idx ? '1px solid var(--segment-accent)' : '1px solid var(--segment-border)',
+                      }}
+                    >
+                      Vídeo {idx + 1}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div
+                style={{
+                  maxWidth: '380px',
+                  width: '100%',
+                  aspectRatio: '9/16',
+                  margin: '0 auto',
+                  backgroundColor: '#000',
+                  borderRadius: '16px',
+                  overflow: 'hidden',
+                  border: '1px solid var(--segment-border)',
+                  boxShadow: '0 20px 50px rgba(0, 0, 0, 0.4)',
+                }}
+              >
+                <iframe
+                  key={currentVideoId}
+                  loading="lazy"
+                  style={{ width: '100%', height: '100%', border: 'none' }}
+                  src={`https://www.youtube-nocookie.com/embed/${currentVideoId}?autoplay=1&mute=1&loop=1&playlist=${currentVideoId}&controls=1&rel=0&playsinline=1&enablejsapi=1`}
+                  title={`Vídeos e Propagandas - ${config.headerBadge}`}
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              </div>
+
+              <div style={{ textAlign: 'center', marginTop: '1.25rem' }}>
+                <a
+                  href={`https://www.youtube.com/watch?v=${currentVideoId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    fontSize: '0.85rem',
+                    color: 'var(--segment-accent)',
+                    textDecoration: 'none',
+                    padding: '0.45rem 1rem',
+                    borderRadius: '8px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                    border: '1px solid var(--segment-border)',
+                    transition: 'all 0.2s ease',
+                  }}
+                >
+                  <span>Assistir no YouTube</span>
+                  <span>↗</span>
+                </a>
+              </div>
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        );
+      })()}
 
       {/* Footer da Vertical */}
       <footer
@@ -2164,7 +2227,7 @@ export default function SegmentLandingTemplate({ config }: SegmentLandingTemplat
               className="label-sm"
               style={{ color: 'var(--segment-text)', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', opacity: 0.9 }}
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" /></svg>
               Instagram: @dominoautomate
             </a>
             <a

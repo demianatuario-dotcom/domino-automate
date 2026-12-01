@@ -22,7 +22,6 @@ const BOOK_LANA_IMAGES = [
 const SEGMENTOS_ESTUDIO = [
   'Estúdio de Cílios & Sobrancelhas (Lash / Brow)',
   'Clínica de Estética Facial & Corporal',
-  'Salão de Beleza & Hair Studio Premium',
   'Micropigmentação & Harmonização',
   'Spa, Unhas & Espaço de Bem-Estar',
 ];
@@ -91,6 +90,7 @@ export default function EstudiosLanding() {
 
   // Videos state from database
   const [videosList, setVideosList] = useState<string[]>([]);
+  const [activeVideoIdx, setActiveVideoIdx] = useState(0);
 
   useEffect(() => {
     fetch('/api/videos?tipo_cliente=D')
@@ -217,9 +217,9 @@ export default function EstudiosLanding() {
     )}`;
     setReadyWhatsappUrl(whatsappUrl);
 
-    // Abre imediatamente o WhatsApp a partir do clique do usuário
+    // Redireciona diretamente para o WhatsApp sem abrir abas fantasma em about:blank
     if (typeof window !== 'undefined') {
-      window.open(whatsappUrl, '_blank');
+      window.location.href = whatsappUrl;
     }
 
     try {
@@ -646,78 +646,140 @@ export default function EstudiosLanding() {
       </section>
 
       {/* SEÇÃO DINÂMICA DE VÍDEOS EM LOOP (TIPO_CLIENTE = D: ESTÉTICA & LASH) */}
-      {videosList.length > 0 && (
-        <section
-          id="videos-estudio"
-          style={{
-            padding: '5rem 1.25rem',
-            backgroundColor: '#110D10',
-            borderTop: '1px solid rgba(212, 175, 55, 0.15)',
-            borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
-            scrollMarginTop: '80px',
-          }}
-        >
-          <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-            <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-              <span
-                className="label-sm"
-                style={{
-                  color: '#E5C07B',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.15em',
-                  fontWeight: 700,
-                }}
-              >
-                Demonstração Audiovisual • Estúdios de Beleza & Estética
-              </span>
-              <h2
-                className="display-lg"
-                style={{
-                  fontSize: 'clamp(1.85rem, 3.2vw, 2.75rem)',
-                  marginTop: '0.5rem',
-                  color: '#FAF6F0',
-                }}
-              >
-                Veja os Robôs e Propagandas em <span style={{ color: '#E5C07B' }}>Ação</span>
-              </h2>
-              <p
-                className="body-md"
-                style={{
-                  color: '#DFD7CE',
-                  opacity: 0.85,
-                  maxWidth: '640px',
-                  margin: '0.5rem auto 0',
-                }}
-              >
-                Exemplos reais de campanhas, atendimentos automatizados e fluxos de agendamento rodando em produção.
-              </p>
-            </div>
+      {videosList.length > 0 && (() => {
+        const currentVideoId = videosList[activeVideoIdx] || videosList[0];
+        return (
+          <section
+            id="videos-estudio"
+            style={{
+              padding: '5rem 1.25rem',
+              backgroundColor: '#110D10',
+              borderTop: '1px solid rgba(212, 175, 55, 0.15)',
+              borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
+              scrollMarginTop: '80px',
+            }}
+          >
+            <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+              <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
+                <span
+                  className="label-sm"
+                  style={{
+                    color: '#E5C07B',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.15em',
+                    fontWeight: 700,
+                  }}
+                >
+                  Demonstração Audiovisual • Estúdios de Beleza & Estética
+                </span>
+                <h2
+                  className="display-lg"
+                  style={{
+                    fontSize: 'clamp(1.85rem, 3.2vw, 2.75rem)',
+                    marginTop: '0.5rem',
+                    color: '#FAF6F0',
+                  }}
+                >
+                  Veja os Robôs e Propagandas em <span style={{ color: '#E5C07B' }}>Ação</span>
+                </h2>
+                <p
+                  className="body-md"
+                  style={{
+                    color: '#DFD7CE',
+                    opacity: 0.85,
+                    maxWidth: '640px',
+                    margin: '0.5rem auto 0',
+                  }}
+                >
+                  Exemplos reais de campanhas, atendimentos automatizados e fluxos de agendamento rodando em produção.
+                </p>
+              </div>
 
-            <div
-              style={{
-                maxWidth: '380px',
-                width: '100%',
-                aspectRatio: '9/16',
-                margin: '0 auto',
-                backgroundColor: '#000',
-                borderRadius: '16px',
-                overflow: 'hidden',
-                border: '1px solid rgba(212, 175, 55, 0.35)',
-                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
-              }}
-            >
-              <iframe
-                loading="lazy"
-                style={{ width: '100%', height: '100%', border: 'none' }}
-                src={`https://www.youtube.com/embed/${videosList[0]}?autoplay=1&mute=1&loop=1&playlist=${videosList.join(',')}&controls=1&rel=0&playsinline=1`}
-                title="Vídeos Oficiais do Segmento de Estúdios"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
+              {videosList.length > 1 && (
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: '0.5rem',
+                    justifyContent: 'center',
+                    flexWrap: 'wrap',
+                    marginBottom: '1.5rem',
+                  }}
+                >
+                  {videosList.map((id, idx) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setActiveVideoIdx(idx)}
+                      style={{
+                        padding: '0.45rem 1.1rem',
+                        borderRadius: '9999px',
+                        fontSize: '0.85rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                        backgroundColor: activeVideoIdx === idx ? '#E5C07B' : 'rgba(255, 255, 255, 0.08)',
+                        color: activeVideoIdx === idx ? '#110D10' : '#DFD7CE',
+                        border: activeVideoIdx === idx ? '1px solid #E5C07B' : '1px solid rgba(255, 255, 255, 0.15)',
+                      }}
+                    >
+                      Vídeo {idx + 1}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div
+                style={{
+                  maxWidth: '380px',
+                  width: '100%',
+                  aspectRatio: '9/16',
+                  margin: '0 auto',
+                  backgroundColor: '#000',
+                  borderRadius: '16px',
+                  overflow: 'hidden',
+                  border: '1px solid rgba(212, 175, 55, 0.35)',
+                  boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
+                }}
+              >
+                <iframe
+                  key={currentVideoId}
+                  loading="lazy"
+                  style={{ width: '100%', height: '100%', border: 'none' }}
+                  src={`https://www.youtube-nocookie.com/embed/${currentVideoId}?autoplay=1&mute=1&loop=1&playlist=${currentVideoId}&controls=1&rel=0&playsinline=1&enablejsapi=1`}
+                  title="Vídeos Oficiais do Segmento de Estúdios"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              </div>
+
+              <div style={{ textAlign: 'center', marginTop: '1.25rem' }}>
+                <a
+                  href={`https://www.youtube.com/watch?v=${currentVideoId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    fontSize: '0.85rem',
+                    color: '#E5C07B',
+                    textDecoration: 'none',
+                    padding: '0.45rem 1rem',
+                    borderRadius: '8px',
+                    backgroundColor: 'rgba(229, 192, 123, 0.1)',
+                    border: '1px solid rgba(229, 192, 123, 0.3)',
+                    transition: 'all 0.2s ease',
+                  }}
+                >
+                  <span>Assistir no YouTube</span>
+                  <span>↗</span>
+                </a>
+              </div>
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        );
+      })()}
 
       {/* BLOCK 3: THE PROBLEM & AGITATION (PAS Framework) */}
       <section style={{ padding: '5.5rem 1.25rem', backgroundColor: '#110D10' }}>
