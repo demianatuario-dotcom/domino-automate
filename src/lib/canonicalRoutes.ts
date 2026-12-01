@@ -29,6 +29,10 @@ export const CANONICAL_ROUTES: Record<string, string> = {
   '/lojas': '/Varejo',
   '/comercio': '/Varejo',
   '/comércio': '/Varejo',
+  '/bronzeju': '/BronzeJu',
+  '/bronze-ju': '/BronzeJu',
+  '/bronzedaju': '/BronzeJu',
+  '/bronze-da-ju': '/BronzeJu',
 };
 
 export function resolveCanonicalRedirect(rawPathname: string): string | null {

@@ -18,6 +18,6 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico|Book_Lana|logo.png|robots.txt|sitemap.xml).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|Book_Lana|bronze-ju-assets|logo.png|robots.txt|sitemap.xml).*)',
   ],
 };
