@@ -11,7 +11,6 @@ export const VALID_NICHES = [
   'oticas',
   'odontologia',
   'varejo',
-  'bronzeju',
 ] as const;
 
 export type ValidNiche = (typeof VALID_NICHES)[number];
